@@ -4,68 +4,197 @@
     <meta charset="UTF-8">
     <title>Hausgeldabrechnung – App</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- PWA / iOS Meta -->
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hausgeld">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
+
     <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --bg: #f5f5f7;
+        }
+
         body {
             font-family: -apple-system, system-ui, sans-serif;
             margin: 0;
-            padding: 16px;
-            background: #f5f5f7;
+            padding: 12px;
+            background: var(--bg);
+            color: #111827;
         }
+
         h1, h2 {
             margin-top: 0;
         }
+
         .card {
             background: white;
-            padding: 16px;
-            margin-bottom: 16px;
-            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 12px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.08);
         }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-header h1,
+        .card-header h2 {
+            font-size: 18px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 999px;
+            font-size: 14px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 8px;
-            font-size: 14px;
+            margin-top: 6px;
+            font-size: 13px;
         }
+
         th, td {
-            border: 1px solid #dddddd;
+            border: 1px solid #e5e7eb;
             padding: 6px;
             vertical-align: top;
         }
+
         th {
-            background: #ececec;
+            background: #f3f4f6;
+            font-weight: 600;
         }
+
         input, select, textarea {
             width: 100%;
-            padding: 4px;
+            padding: 6px;
             box-sizing: border-box;
-            font-size: 14px;
+            font-size: 13px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
         }
+
         textarea {
             resize: vertical;
-            min-height: 32px;
+            min-height: 40px;
         }
-        .btn {
-            padding: 6px 10px;
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+            border-color: var(--primary);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .footer-sum {
+            background: #eef2ff;
+            font-weight: 600;
+        }
+
+        .result-row {
+            background: #fffbe6;
+            font-weight: 600;
+        }
+
+        .euro {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .chip {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            font-size: 12px;
+        }
+
+        .chip.button-like {
             cursor: pointer;
-            margin: 5px 0;
-            border-radius: 6px;
-            font-size: 14px;
         }
-        .btn-primary { background: #2563eb; color: white; border: none; }
-        .btn-danger { background: #dc2626; color: white; border: none; }
-        .btn-secondary { background: #e5e7eb; border: none; }
-        .footer-sum { background: #eef2ff; font-weight: bold; }
-        .result-row { background: #fffbe6; font-weight: bold; }
-        .euro { text-align: right; }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 12px;
+            }
+
+            .card-header h1,
+            .card-header h2 {
+                font-size: 16px;
+            }
+
+            th, td {
+                padding: 4px;
+            }
+
+            .btn {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+        }
+
         @media print {
-            .no-print { display: none; }
+            .no-print { display: none !important; }
             input, select, textarea {
                 border: none !important;
                 background: transparent !important;
@@ -78,115 +207,198 @@
 </head>
 <body>
 
+<!-- Kopf / Export -->
 <div class="card no-print">
-    <h1>Hausgeldabrechnung</h1>
-    <button class="btn btn-secondary" onclick="window.print()">Als PDF exportieren</button>
+    <div class="card-header">
+        <h1>Hausgeldabrechnung</h1>
+        <button class="btn btn-secondary" onclick="window.print()">Als PDF exportieren</button>
+    </div>
+    <div class="hint">
+        Tipp: Am iPhone über „Teilen → Zum Home-Bildschirm“ als App ablegen.
+    </div>
 </div>
 
+<!-- Hausdaten + Jahr speichern/laden -->
 <div class="card">
-    <h2>Hausdaten</h2>
+    <div class="card-header">
+        <h2>Hausdaten & Abrechnungsjahr</h2>
+    </div>
     <table>
-        <tr><th>Adresse</th><td><input id="haus-adresse"></td></tr>
-        <tr><th>Abrechnungsjahr</th><td><input id="haus-jahr" type="number"></td></tr>
-        <tr><th>Verwalter</th><td><input id="haus-verwalter"></td></tr>
+        <tr>
+            <th>Adresse</th>
+            <td><input id="haus-adresse" placeholder="z.B. Musterstraße 1, 12345 Musterstadt"></td>
+        </tr>
+        <tr>
+            <th>Abrechnungsjahr</th>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                    <input id="haus-jahr" type="number" inputmode="numeric" placeholder="z.B. 2024">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-secondary btn-small" onclick="loadYear()">Jahr laden</button>
+                        <button class="btn btn-primary btn-small" onclick="saveYear()">Jahr speichern</button>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th>Verwalter</th>
+            <td><input id="haus-verwalter" placeholder="z.B. Max Mustermann / Hausverwaltung XY"></td>
+        </tr>
     </table>
+    <div class="hint">
+        Gespeicherte Jahre:
+        <div id="saved-years" class="chip-list"></div>
+    </div>
 </div>
 
+<!-- Einheiten -->
 <div class="card">
-    <h2>Wohneinheiten</h2>
-    <button class="btn btn-primary no-print" onclick="addUnit()">+ Einheit hinzufügen</button>
+    <div class="card-header">
+        <h2>Wohneinheiten</h2>
+        <button class="btn btn-primary btn-small no-print" onclick="addUnit()">+ Einheit</button>
+    </div>
 
-    <table id="units-table">
-        <thead>
-        <tr>
-            <th>Einheitsname</th>
-            <th>Wohnfläche (qm)</th>
-            <th class="no-print">Entfernen</th>
-        </tr>
-        </thead>
-        <tbody id="units-body"></tbody>
-    </table>
+    <div class="table-scroll">
+        <table id="units-table">
+            <thead>
+            <tr>
+                <th>Einheitsname</th>
+                <th>Wohnfläche (qm)</th>
+                <th class="no-print">Aktion</th>
+            </tr>
+            </thead>
+            <tbody id="units-body"></tbody>
+        </table>
+    </div>
+
+    <div class="hint">
+        Einheitsnamen frei wählbar, z.B. „WE 1 OG links“.
+        Wohnfläche ist Basis für die Verteilung „pro qm“.
+    </div>
 </div>
 
+<!-- Kostenpositionen -->
 <div class="card">
-    <h2>Kostenpositionen</h2>
-    <button class="btn btn-primary no-print" onclick="addCost()">+ Kostenposition hinzufügen</button>
+    <div class="card-header">
+        <h2>Kostenpositionen</h2>
+        <button class="btn btn-primary btn-small no-print" onclick="addCost()">+ Kostenposition</button>
+    </div>
 
-    <table id="costs-table">
-        <thead id="costs-head">
-        <tr>
-            <th>Kostenposition</th>
-            <th>Gesamt (€)</th>
-            <th>Verteilung</th>
-            <th>Bemerkung</th>
-        </tr>
-        </thead>
-        <tbody id="costs-body"></tbody>
+    <div class="table-scroll">
+        <table id="costs-table">
+            <thead id="costs-head">
+            <tr>
+                <th>Kostenposition</th>
+                <th>Gesamt (€)</th>
+                <th>Verteilung</th>
+                <th>Bemerkung</th>
+            </tr>
+            </thead>
+            <tbody id="costs-body"></tbody>
+            <tfoot id="costs-footer"></tfoot>
+        </table>
+    </div>
 
-        <tfoot id="costs-footer"></tfoot>
-    </table>
+    <div class="hint">
+        Verteilung:
+        <br>• <b>pro qm</b> – nach Wohnfläche
+        <br>• <b>gleichmäßig</b> – identischer Betrag je Einheit
+        <br>• <b>individuell</b> – Beträge je Einheit manuell eintragen
+    </div>
 </div>
 
 <script>
 let unitCount = 0;
 
-function addUnit() {
-    const tbody = document.getElementById("units-body");
+// ---------- Hilfsfunktionen ----------
+function euro(v) {
+    const n = Math.round((v || 0) * 100) / 100;
+    return n.toFixed(2) + " €";
+}
 
+function getUnits() {
+    const unitRows = document.querySelectorAll("#units-body tr");
+    const units = [];
+    unitRows.forEach(row => {
+        units.push({
+            name: row.querySelector(".unit-name").value,
+            area: parseFloat(row.querySelector(".unit-area").value) || 0
+        });
+    });
+    return units;
+}
+
+// ---------- Einheiten ----------
+function addUnit(name = null, area = 0) {
+    const tbody = document.getElementById("units-body");
     const tr = document.createElement("tr");
+    const defaultName = name || `Einheit ${unitCount + 1}`;
+
     tr.innerHTML = `
-        <td><input class="unit-name" value="Einheit ${unitCount + 1}" oninput="refreshHeaders(); recalcAll();"></td>
-        <td><input class="unit-area" type="number" value="0" oninput="recalcAll()"></td>
-        <td class="no-print"><button class="btn btn-danger" onclick="removeUnit(this)">X</button></td>
+        <td><input class="unit-name" value="${defaultName}" oninput="refreshHeaders(); recalcAll();"></td>
+        <td><input class="unit-area" type="number" inputmode="decimal" value="${area}" oninput="recalcAll()"></td>
+        <td class="no-print" style="text-align:center;">
+            <button class="btn btn-danger btn-small" onclick="removeUnit(this)">Entfernen</button>
+        </td>
     `;
     tbody.appendChild(tr);
-
     unitCount++;
     refreshHeaders();
     recalcAll();
 }
 
 function removeUnit(btn) {
-    btn.parentNode.parentNode.remove();
+    btn.closest("tr").remove();
     unitCount--;
     refreshHeaders();
     recalcAll();
 }
 
-function addCost() {
+// ---------- Kostenpositionen ----------
+function addCost(costData = null) {
     const tbody = document.getElementById("costs-body");
 
     const tr = document.createElement("tr");
     tr.classList.add("cost-row");
+
+    const name = costData?.name || "";
+    const total = costData?.total || 0;
+    const distribution = costData?.distribution || "qm";
+    const note = costData?.note || "";
+
     tr.innerHTML = `
-        <td><input class="cost-name" placeholder="Kostenposition"></td>
-        <td><input class="cost-total" type="number" value="0" oninput="recalcAll()"></td>
+        <td><input class="cost-name" placeholder="z.B. Verwaltungskosten" value="${name}"></td>
+        <td><input class="cost-total" type="number" inputmode="decimal" value="${total}" oninput="recalcAll()"></td>
         <td>
             <select class="distribution" onchange="recalcAll()">
-                <option value="qm">pro qm</option>
-                <option value="unit">gleichmäßig</option>
-                <option value="indiv">individuell</option>
+                <option value="qm" ${distribution === "qm" ? "selected" : ""}>pro qm</option>
+                <option value="unit" ${distribution === "unit" ? "selected" : ""}>gleichmäßig</option>
+                <option value="indiv" ${distribution === "indiv" ? "selected" : ""}>individuell</option>
             </select>
         </td>
-        <td><textarea class="cost-note" placeholder="Bemerkung"></textarea></td>
+        <td><textarea class="cost-note" placeholder="z.B. laut Verwaltervertrag">${note}</textarea></td>
     `;
     tbody.appendChild(tr);
 
     refreshHeaders();
+
+    // Wenn gespeicherte individuelle Werte existieren, später im recalcAll() gesetzt
+    if (costData && Array.isArray(costData.indivValues)) {
+        tr.dataset.indivValues = JSON.stringify(costData.indivValues);
+    }
+
     recalcAll();
 }
 
+// ---------- Tabellenkopf & Footer ----------
 function refreshHeaders() {
     const head = document.querySelector("#costs-head tr");
-
     while (head.cells.length > 4) head.deleteCell(-1);
 
-    const unitRows = document.querySelectorAll("#units-body tr");
-
-    unitRows.forEach((row) => {
-        const name = row.querySelector(".unit-name").value || "Einheit";
+    const units = getUnits();
+    units.forEach(u => {
         const th = document.createElement("th");
-        th.textContent = name;
+        th.textContent = u.name || "Einheit";
         head.appendChild(th);
     });
 
@@ -197,47 +409,41 @@ function refreshFooter() {
     const footer = document.getElementById("costs-footer");
     footer.innerHTML = "";
 
-    const unitRows = document.querySelectorAll("#units-body tr");
+    const units = getUnits();
 
+    // Summe Kosten
     let sumRow = document.createElement("tr");
     sumRow.classList.add("footer-sum");
     sumRow.innerHTML = `<td>Summe Kosten</td><td id="sum-total" class="euro"></td><td></td><td></td>`;
-    unitRows.forEach((u, i) => sumRow.innerHTML += `<td id="sum-unit-${i}" class="euro"></td>`);
+    units.forEach((u, i) => {
+        sumRow.innerHTML += `<td id="sum-unit-${i}" class="euro"></td>`;
+    });
     footer.appendChild(sumRow);
 
+    // Vorauszahlungen
     let vzRow = document.createElement("tr");
     vzRow.innerHTML = `<td>Vorauszahlungen</td><td></td><td></td><td></td>`;
-    unitRows.forEach((u, i) => vzRow.innerHTML +=
-        `<td><input id="vz-${i}" type="number" value="0" oninput="recalcAll()"></td>`);
+    units.forEach((u, i) => {
+        vzRow.innerHTML += `<td><input id="vz-${i}" type="number" inputmode="decimal" value="0" oninput="recalcAll()"></td>`;
+    });
     footer.appendChild(vzRow);
 
+    // Ergebnis
     let resultRow = document.createElement("tr");
     resultRow.classList.add("result-row");
     resultRow.innerHTML = `<td>Erstattung / Nachzahlung</td><td></td><td></td><td></td>`;
-    unitRows.forEach((u, i) =>
-        resultRow.innerHTML += `<td id="result-${i}" class="euro"></td>`);
+    units.forEach((u, i) => {
+        resultRow.innerHTML += `<td id="result-${i}" class="euro"></td>`;
+    });
     footer.appendChild(resultRow);
 }
 
-function euro(v) {
-    const n = Math.round(v * 100) / 100;
-    return n.toFixed(2) + " €";
-}
-
+// ---------- Berechnung ----------
 function recalcAll() {
-    const unitRows = document.querySelectorAll("#units-body tr");
-    const costRows = document.querySelectorAll(".cost-row");
-
-    const units = [];
-    unitRows.forEach(row => {
-        units.push({
-            name: row.querySelector(".unit-name").value,
-            area: parseFloat(row.querySelector(".unit-area").value) || 0
-        });
-    });
-
+    const units = getUnits();
     const totalArea = units.reduce((a, u) => a + u.area, 0);
 
+    const costRows = document.querySelectorAll(".cost-row");
     let totalSum = 0;
     const unitSums = Array(units.length).fill(0);
 
@@ -247,12 +453,21 @@ function recalcAll() {
 
         totalSum += total;
 
+        // sicherstellen, dass genug Zellen da sind
         let existing = row.querySelectorAll("td").length - 4;
         while (existing < units.length) {
             const c = document.createElement("td");
             c.classList.add("euro");
             row.appendChild(c);
             existing++;
+        }
+
+        let indivPreset = null;
+        if (row.dataset.indivValues) {
+            try {
+                indivPreset = JSON.parse(row.dataset.indivValues);
+            } catch(e) {}
+            row.dataset.indivValues = ""; // nur beim ersten Mal verwenden
         }
 
         units.forEach((unit, index) => {
@@ -267,10 +482,12 @@ function recalcAll() {
                 cell.textContent = euro(value);
             } else if (dist === "indiv") {
                 if (!cell.querySelector("input")) {
-                    cell.innerHTML = `<input class="indiv-${index}" type="number" value="0" oninput="recalcAll()">`;
-                    return;
+                    const preset = indivPreset && indivPreset[index] != null ? indivPreset[index] : 0;
+                    cell.innerHTML = `<input class="indiv-${index}" type="number" inputmode="decimal" value="${preset}" oninput="recalcAll()">`;
+                    value = parseFloat(preset) || 0;
+                } else {
+                    value = parseFloat(cell.querySelector("input").value) || 0;
                 }
-                value = parseFloat(cell.querySelector("input").value) || 0;
             }
 
             unitSums[index] += value;
@@ -292,6 +509,153 @@ function recalcAll() {
     });
 }
 
+// ---------- Speichern / Laden pro Jahr (localStorage) ----------
+function collectState() {
+    const units = getUnits();
+
+    const costRows = document.querySelectorAll(".cost-row");
+    const costs = [];
+    costRows.forEach(row => {
+        const name = row.querySelector(".cost-name").value;
+        const total = parseFloat(row.querySelector(".cost-total").value) || 0;
+        const distribution = row.querySelector(".distribution").value;
+        const note = row.querySelector(".cost-note").value;
+        const indivValues = [];
+
+        if (distribution === "indiv") {
+            const cells = row.querySelectorAll("td");
+            for (let i = 0; i < units.length; i++) {
+                const cell = cells[4 + i];
+                const inp = cell ? cell.querySelector("input") : null;
+                indivValues.push(inp ? (parseFloat(inp.value) || 0) : 0);
+            }
+        }
+
+        costs.push({ name, total, distribution, note, indivValues });
+    });
+
+    const advances = units.map((u, i) => {
+        const vzInput = document.getElementById("vz-" + i);
+        return vzInput ? (parseFloat(vzInput.value) || 0) : 0;
+    });
+
+    return {
+        haus: {
+            adresse: document.getElementById("haus-adresse").value,
+            jahr: document.getElementById("haus-jahr").value,
+            verwalter: document.getElementById("haus-verwalter").value
+        },
+        units,
+        costs,
+        advances
+    };
+}
+
+function applyState(state) {
+    // Hausdaten
+    document.getElementById("haus-adresse").value = state.haus.adresse || "";
+    document.getElementById("haus-jahr").value = state.haus.jahr || "";
+    document.getElementById("haus-verwalter").value = state.haus.verwalter || "";
+
+    // Einheiten
+    const unitsBody = document.getElementById("units-body");
+    unitsBody.innerHTML = "";
+    unitCount = 0;
+    (state.units || []).forEach(u => addUnit(u.name, u.area));
+
+    // Kosten
+    const costsBody = document.getElementById("costs-body");
+    costsBody.innerHTML = "";
+    (state.costs || []).forEach(c => addCost(c));
+
+    refreshHeaders();
+    refreshFooter();
+
+    // Vorauszahlungen
+    (state.advances || []).forEach((v, i) => {
+        const vzInput = document.getElementById("vz-" + i);
+        if (vzInput) vzInput.value = v;
+    });
+
+    recalcAll();
+}
+
+function storageKeyForYear(year) {
+    return "hausgeld-" + year;
+}
+
+function saveYear() {
+    const year = (document.getElementById("haus-jahr").value || "").trim();
+    if (!year) {
+        alert("Bitte zuerst ein Abrechnungsjahr eingeben.");
+        return;
+    }
+    const state = collectState();
+    localStorage.setItem(storageKeyForYear(year), JSON.stringify(state));
+    updateSavedYearsDisplay();
+    alert("Abrechnung für Jahr " + year + " wurde gespeichert.");
+}
+
+function loadYear(yearOpt) {
+    const year = yearOpt || (document.getElementById("haus-jahr").value || "").trim();
+    if (!year) {
+        alert("Bitte ein Abrechnungsjahr eingeben oder aus der Liste wählen.");
+        return;
+    }
+    const raw = localStorage.getItem(storageKeyForYear(year));
+    if (!raw) {
+        alert("Für das Jahr " + year + " ist keine gespeicherte Abrechnung vorhanden.");
+        return;
+    }
+    try {
+        const state = JSON.parse(raw);
+        applyState(state);
+    } catch (e) {
+        alert("Gespeicherte Daten für dieses Jahr konnten nicht gelesen werden.");
+    }
+}
+
+function updateSavedYearsDisplay() {
+    const container = document.getElementById("saved-years");
+    container.innerHTML = "";
+    const years = [];
+
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("hausgeld-")) {
+            years.push(key.replace("hausgeld-", ""));
+        }
+    }
+
+    years.sort();
+    if (years.length === 0) {
+        container.innerHTML = '<span class="hint">Noch keine Jahre gespeichert.</span>';
+        return;
+    }
+
+    years.forEach(y => {
+        const chip = document.createElement("span");
+        chip.className = "chip button-like";
+        chip.textContent = y;
+        chip.onclick = () => {
+            document.getElementById("haus-jahr").value = y;
+            loadYear(y);
+        };
+        container.appendChild(chip);
+    });
+}
+
+// ---------- Initialisierung ----------
+document.addEventListener("DOMContentLoaded", () => {
+    // Standardmäßig 3 Einheiten anlegen (kannst du natürlich ändern/entfernen)
+    addUnit("Einheit 1", 0);
+    addUnit("Einheit 2", 0);
+    addUnit("Einheit 3", 0);
+
+    updateSavedYearsDisplay();
+});
+
+// Service Worker für PWA
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('service-worker.js').catch(err => {
